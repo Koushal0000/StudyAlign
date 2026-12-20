@@ -1,26 +1,90 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { SAMPLE_COURSES } from '../data/courses';
-import { addCompareId, MAX_COMPARE_COURSES, removeCompareId } from '../utils/compare';
+import {
+  getValidCourseById,
+  MAX_COMPARE_COURSES,
+  setCompareSlot,
+  swapCompareSlots,
+} from '../utils/compare';
 
 const CompareContext = createContext(null);
+const VALID_COURSE_IDS = new Set(SAMPLE_COURSES.map((c) => c.id));
 
 /**
- * Shared client-side comparison selection state (max 2 unique courses).
+ * Shared client-side comparison selection state (max 2 unique courses in slots [A, B]).
  * Preserved across route navigation without storing any student profile data.
  */
 export function CompareProvider({ children }) {
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [slots, setSlots] = useState([null, null]);
   const [statusMessage, setStatusMessage] = useState('');
 
-  const addCourse = useCallback((courseId) => {
-    let outcome = 'added';
-    setSelectedIds((prev) => {
-      const result = addCompareId(prev, courseId);
+  const selectedIds = useMemo(() => slots.filter(Boolean), [slots]);
+
+  const slotCourses = useMemo(
+    () => [
+      getValidCourseById(SAMPLE_COURSES, slots[0]),
+      getValidCourseById(SAMPLE_COURSES, slots[1]),
+    ],
+    [slots]
+  );
+
+  const selectedCourses = useMemo(() => slotCourses.filter(Boolean), [slotCourses]);
+
+  const setSlot = useCallback((slotIndex, courseId) => {
+    const slotLabel = slotIndex === 0 ? 'Course A' : 'Course B';
+    let outcome = 'updated';
+
+    setSlots((prev) => {
+      const result = setCompareSlot(prev, slotIndex, courseId || null, VALID_COURSE_IDS);
       outcome = result.status;
-      return result.ids;
+      return result.slots;
     });
 
-    const course = SAMPLE_COURSES.find((c) => c.id === courseId);
+    const course = getValidCourseById(SAMPLE_COURSES, courseId);
+    if (outcome === 'cleared') {
+      setStatusMessage(`${slotLabel} cleared from comparison.`);
+    } else if (outcome === 'duplicate') {
+      setStatusMessage(
+        `${course ? course.title : 'That course'} is already selected in the other slot.`
+      );
+    } else if (outcome === 'updated' && course) {
+      setStatusMessage(`${slotLabel} set to ${course.title}.`);
+    }
+
+    return outcome;
+  }, []);
+
+  const clearSlot = useCallback(
+    (slotIndex) => setSlot(slotIndex, null),
+    [setSlot]
+  );
+
+  const swapSlots = useCallback(() => {
+    setSlots((prev) => swapCompareSlots(prev));
+    setStatusMessage('Course A and Course B swapped.');
+  }, []);
+
+  const addCourse = useCallback((courseId) => {
+    if (!VALID_COURSE_IDS.has(courseId)) return 'invalid';
+
+    let outcome = 'added';
+    setSlots((prev) => {
+      if (prev.includes(courseId)) {
+        outcome = 'duplicate';
+        return prev;
+      }
+      const emptyIndex = prev.findIndex((id) => id === null);
+      if (emptyIndex === -1) {
+        outcome = 'full';
+        return prev;
+      }
+      const next = [...prev];
+      next[emptyIndex] = courseId;
+      outcome = 'added';
+      return next;
+    });
+
+    const course = getValidCourseById(SAMPLE_COURSES, courseId);
     const label = course ? course.title : 'Course';
 
     if (outcome === 'added') {
@@ -37,49 +101,59 @@ export function CompareProvider({ children }) {
   }, []);
 
   const removeCourse = useCallback((courseId) => {
-    setSelectedIds((prev) => removeCompareId(prev, courseId));
-    const course = SAMPLE_COURSES.find((c) => c.id === courseId);
+    setSlots((prev) => prev.map((id) => (id === courseId ? null : id)));
+    const course = getValidCourseById(SAMPLE_COURSES, courseId);
     setStatusMessage(`${course ? course.title : 'Course'} removed from comparison.`);
   }, []);
 
   const toggleCourse = useCallback(
     (courseId) => {
-      if (selectedIds.includes(courseId)) {
+      if (slots.includes(courseId)) {
         removeCourse(courseId);
         return 'removed';
       }
       return addCourse(courseId);
     },
-    [selectedIds, addCourse, removeCourse]
+    [slots, addCourse, removeCourse]
   );
 
   const clearComparison = useCallback(() => {
-    setSelectedIds([]);
+    setSlots([null, null]);
     setStatusMessage('Comparison selection cleared.');
   }, []);
 
-  const selectedCourses = useMemo(
-    () =>
-      selectedIds
-        .map((id) => SAMPLE_COURSES.find((course) => course.id === id))
-        .filter(Boolean),
-    [selectedIds]
-  );
-
   const value = useMemo(
     () => ({
+      slots,
+      slotCourses,
       selectedIds,
       selectedCourses,
       maxSelection: MAX_COMPARE_COURSES,
       isFull: selectedIds.length >= MAX_COMPARE_COURSES,
-      isSelected: (id) => selectedIds.includes(id),
+      isSelected: (id) => slots.includes(id),
+      setSlot,
+      clearSlot,
+      swapSlots,
       addCourse,
       removeCourse,
       toggleCourse,
       clearComparison,
       statusMessage,
     }),
-    [selectedIds, selectedCourses, addCourse, removeCourse, toggleCourse, clearComparison, statusMessage]
+    [
+      slots,
+      slotCourses,
+      selectedIds,
+      selectedCourses,
+      setSlot,
+      clearSlot,
+      swapSlots,
+      addCourse,
+      removeCourse,
+      toggleCourse,
+      clearComparison,
+      statusMessage,
+    ]
   );
 
   return <CompareContext.Provider value={value}>{children}</CompareContext.Provider>;

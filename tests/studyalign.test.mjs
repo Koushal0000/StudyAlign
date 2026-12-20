@@ -18,7 +18,28 @@ import {
   validateProfile,
 } from '../src/utils/matching.js';
 import { filterCourses, sortCourses } from '../src/utils/filters.js';
-import { addCompareId, MAX_COMPARE_COURSES, removeCompareId } from '../src/utils/compare.js';
+import {
+  addCompareId,
+  buildComparisonRows,
+  filterComparisonRows,
+  getComparisonInsights,
+  getValidCourseById,
+  MAX_COMPARE_COURSES,
+  removeCompareId,
+  setCompareSlot,
+  swapCompareSlots,
+} from '../src/utils/compare.js';
+import {
+  buildSampleEnquiry,
+  createInitialEnquiry,
+  MAX_QUESTION_LENGTH,
+  validateCounsellingForm,
+} from '../src/utils/counselling.js';
+import {
+  getCountryBySlug,
+  getDestinationCourseStats,
+  getSlugByCountry,
+} from '../src/utils/destinations.js';
 
 const getCourse = (id) => {
   const found = SAMPLE_COURSES.find((c) => c.id === id);
@@ -297,5 +318,232 @@ describe('Profile dirty-state detection', () => {
       profilesAreEqual(SAMPLE_PROFILE, { ...SAMPLE_PROFILE, score: '80' }),
       false
     );
+  });
+});
+
+describe('Milestone 3 comparison engine', () => {
+  const validIds = new Set(SAMPLE_COURSES.map((c) => c.id));
+
+  it('handles slot assignment, replacement, duplicate prevention, invalid IDs, removal, and swap', () => {
+    const a = setCompareSlot([null, null], 0, 'msc-applied-data-science-aldergate', validIds);
+    assert.equal(a.status, 'updated');
+    assert.deepEqual(a.slots, ['msc-applied-data-science-aldergate', null]);
+
+    // Duplicate in opposite slot rejected
+    const dup = setCompareSlot(a.slots, 1, 'msc-applied-data-science-aldergate', validIds);
+    assert.equal(dup.status, 'duplicate');
+    assert.deepEqual(dup.slots, ['msc-applied-data-science-aldergate', null]);
+
+    // Invalid ID ignored
+    const inv = setCompareSlot(a.slots, 1, 'does-not-exist', validIds);
+    assert.equal(inv.status, 'invalid');
+    assert.deepEqual(inv.slots, ['msc-applied-data-science-aldergate', null]);
+
+    // Assign Course B
+    const b = setCompareSlot(a.slots, 1, 'ms-sustainable-architecture-redwood', validIds);
+    assert.equal(b.status, 'updated');
+    assert.deepEqual(b.slots, [
+      'msc-applied-data-science-aldergate',
+      'ms-sustainable-architecture-redwood',
+    ]);
+
+    // Replace Course A independently
+    const rep = setCompareSlot(b.slots, 0, 'msc-artificial-intelligence-kingsmere', validIds);
+    assert.equal(rep.status, 'updated');
+    assert.deepEqual(rep.slots, [
+      'msc-artificial-intelligence-kingsmere',
+      'ms-sustainable-architecture-redwood',
+    ]);
+
+    // Swap Course A and Course B
+    const swapped = swapCompareSlots(rep.slots);
+    assert.deepEqual(swapped, [
+      'ms-sustainable-architecture-redwood',
+      'msc-artificial-intelligence-kingsmere',
+    ]);
+
+    // Remove Course A only (Course B stays in slot 1)
+    const clearedA = setCompareSlot(swapped, 0, null, validIds);
+    assert.equal(clearedA.status, 'cleared');
+    assert.deepEqual(clearedA.slots, [null, 'msc-artificial-intelligence-kingsmere']);
+  });
+
+  it('calculates annual vs full-course tuition insights and duration difference accurately', () => {
+    const courseA = getCourse('msc-applied-data-science-aldergate'); // 31800 full, 12 mo
+    const courseB = getCourse('ms-sustainable-architecture-redwood'); // 44500/yr = 89000 est, 24 mo
+    const insights = getComparisonInsights(courseA, courseB);
+
+    assert.equal(insights.tuition.available, true);
+    assert.equal(insights.tuition.equal, false);
+    assert.equal(insights.tuition.differenceUSD, 57200);
+    assert.equal(insights.tuition.lowerCourse, 'A');
+    assert.equal(insights.duration.equal, false);
+    assert.equal(insights.duration.differenceMonths, 12);
+    assert.equal(insights.duration.shorterCourse, 'A');
+  });
+
+  it('handles missing tuition and equal tuition/duration values appropriately', () => {
+    const known = getCourse('msc-applied-data-science-aldergate'); // 31800, 12 mo
+    const missing = getCourse('mds-urban-analytics-banksia'); // null tuition, 18 mo
+    const missingInsights = getComparisonInsights(known, missing);
+
+    assert.equal(missingInsights.tuition.available, false);
+    assert.equal(missingInsights.tuition.differenceUSD, null);
+    assert.equal(missingInsights.tuition.label, 'Tuition difference unavailable.');
+    assert.equal(missingInsights.duration.differenceMonths, 6);
+
+    const cloneEqual = { ...known, id: 'equal-clone' };
+    const equalInsights = getComparisonInsights(known, cloneEqual);
+    assert.equal(equalInsights.tuition.equal, true);
+    assert.equal(equalInsights.tuition.differenceUSD, 0);
+    assert.equal(equalInsights.duration.equal, true);
+    assert.equal(equalInsights.duration.differenceMonths, 0);
+  });
+
+  it('filters differences accurately, treats two nulls as equal, and normalizes array order', () => {
+    const courseA = {
+      ...getCourse('mds-urban-analytics-banksia'), // tuitionUSD: null
+      acceptedBackgrounds: ['Mathematics & Statistics', 'Computer Science & IT'],
+    };
+    const courseB = {
+      ...courseA,
+      id: 'clone-b',
+      tuitionUSD: null,
+      acceptedBackgrounds: ['Computer Science & IT', 'Mathematics & Statistics'],
+      intake: 'September 2027',
+    };
+
+    const rows = buildComparisonRows(courseA, courseB);
+    const tuitionRow = rows.find((r) => r.id === 'normalizedTuition');
+    const bgRow = rows.find((r) => r.id === 'acceptedBackgrounds');
+    const intakeRow = rows.find((r) => r.id === 'intake');
+
+    assert.equal(tuitionRow.isDifferent, false);
+    assert.equal(tuitionRow.valueA, 'Not listed');
+    assert.equal(bgRow.isDifferent, false);
+    assert.equal(intakeRow.isDifferent, true);
+
+    const diffOnly = filterComparisonRows(rows, true);
+    assert.deepEqual(
+      diffOnly.map((r) => r.id),
+      ['intake']
+    );
+
+    // One missing vs one known tuition MUST be flagged different
+    const courseC = { ...courseA, tuitionUSD: 25000, tuitionBasis: 'annual' };
+    const missingVsKnown = buildComparisonRows(courseA, courseC);
+    assert.equal(missingVsKnown.find((r) => r.id === 'normalizedTuition').isDifferent, true);
+  });
+
+  it('validates course IDs for counselling handoff safely', () => {
+    assert.equal(
+      getValidCourseById(SAMPLE_COURSES, 'msc-applied-data-science-aldergate')?.code,
+      'SA-01'
+    );
+    assert.equal(getValidCourseById(SAMPLE_COURSES, 'invalid-id'), null);
+    assert.equal(getValidCourseById(SAMPLE_COURSES, ''), null);
+    assert.equal(getValidCourseById(SAMPLE_COURSES, null), null);
+  });
+});
+
+describe('Milestone 4 mock counselling & validation', () => {
+  it('rejects empty, whitespace-only, and unknown course/intake/topic submissions', () => {
+    const empty = validateCounsellingForm(createInitialEnquiry(null), SAMPLE_COURSES);
+    assert.equal(empty.isValid, false);
+    assert.ok(empty.errors.courseId);
+    assert.ok(empty.errors.intake);
+    assert.ok(empty.errors.topic);
+    assert.equal(empty.firstErrorField, 'courseId');
+
+    const invalid = validateCounsellingForm(
+      {
+        courseId: 'unknown-course',
+        intake: '   ',
+        topic: 'Invalid topic',
+        questions: 'a'.repeat(MAX_QUESTION_LENGTH + 1),
+      },
+      SAMPLE_COURSES
+    );
+    assert.equal(invalid.isValid, false);
+    assert.ok(invalid.errors.courseId);
+    assert.ok(invalid.errors.intake);
+    assert.ok(invalid.errors.topic);
+    assert.ok(invalid.errors.questions);
+  });
+
+  it('rejects invalid intake values even with a valid course', () => {
+    const result = validateCounsellingForm(
+      {
+        courseId: 'msc-applied-data-science-aldergate',
+        intake: 'Summer 2099',
+        topic: 'Course selection',
+        questions: '',
+      },
+      SAMPLE_COURSES
+    );
+    assert.equal(result.isValid, false);
+    assert.ok(result.errors.intake);
+    assert.equal(result.firstErrorField, 'intake');
+  });
+
+  it('accepts valid sample enquiry and resets cleanly', () => {
+    const uk = getCourse('msc-applied-data-science-aldergate');
+    const sample = buildSampleEnquiry(SAMPLE_COURSES, uk);
+    const valid = validateCounsellingForm(sample, SAMPLE_COURSES);
+    assert.equal(valid.isValid, true);
+    assert.equal(valid.firstErrorField, null);
+    assert.equal(valid.validatedCourse?.id, uk.id);
+
+    const reset = createInitialEnquiry(null);
+    assert.deepEqual(reset, {
+      courseId: '',
+      intake: '',
+      topic: '',
+      background: '',
+      questions: '',
+    });
+  });
+});
+
+describe('Milestone 4 destination guide helpers', () => {
+  const destMeta = [
+    { id: 'united-kingdom', name: 'United Kingdom' },
+    { id: 'united-states', name: 'United States' },
+    { id: 'canada', name: 'Canada' },
+    { id: 'australia', name: 'Australia' },
+  ];
+
+  it('calculates dynamic course counts accurately from the dataset', () => {
+    const uk = getDestinationCourseStats(SAMPLE_COURSES, 'United Kingdom');
+    const us = getDestinationCourseStats(SAMPLE_COURSES, 'United States');
+    const ca = getDestinationCourseStats(SAMPLE_COURSES, 'Canada');
+    const au = getDestinationCourseStats(SAMPLE_COURSES, 'Australia');
+
+    assert.equal(uk.total + us.total + ca.total + au.total, 12);
+    assert.equal(uk.total, 4);
+    assert.equal(us.total, 3);
+    assert.equal(ca.total, 2);
+    assert.equal(au.total, 3);
+    assert.equal(uk.undergraduate + uk.postgraduate, uk.total);
+  });
+
+  it('resolves valid destination slugs and ignores unknown country params safely', () => {
+    assert.equal(getCountryBySlug(destMeta, 'united-kingdom'), 'United Kingdom');
+    assert.equal(getCountryBySlug(destMeta, 'CANADA'), 'Canada');
+    assert.equal(getCountryBySlug(destMeta, 'invalid-land'), null);
+    assert.equal(getCountryBySlug(destMeta, ''), null);
+    assert.equal(getSlugByCountry(destMeta, 'Australia'), 'australia');
+    assert.equal(getSlugByCountry(destMeta, 'Unknown'), '');
+
+    const resolvedCountry = getCountryBySlug(destMeta, 'australia');
+    const { matched, unknownBudget } = filterCourses(SAMPLE_COURSES, {
+      search: '',
+      country: resolvedCountry,
+      level: '',
+      subject: '',
+      maxBudget: '',
+    });
+    assert.equal(matched.length + unknownBudget.length, 3);
+    assert.ok(matched.every((c) => c.country === 'Australia'));
   });
 });

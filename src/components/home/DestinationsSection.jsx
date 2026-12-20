@@ -8,7 +8,7 @@ export function DestinationsSection() {
   return (
     <section
       aria-labelledby="destinations-heading"
-      className="bg-white border-b border-rule/80 py-20 lg:py-28"
+      className="bg-ivory border-b border-rule/80 py-20 lg:py-28"
     >
       <div className="container-editorial">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between pb-12 lg:pb-14">
@@ -24,7 +24,7 @@ export function DestinationsSection() {
           <Reveal delay={0.08}>
             <Link
               to="/destinations"
-              className="inline-flex items-center gap-2 text-[0.88rem] font-semibold text-forest hover:text-emerald transition-colors editorial-underline shrink-0 w-fit"
+              className="inline-flex items-center gap-2 text-[0.88rem] font-semibold text-indigo hover:text-aubergine transition-colors editorial-underline shrink-0 w-fit"
             >
               <span>Open Destination Guide</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -32,7 +32,7 @@ export function DestinationsSection() {
           </Reveal>
         </div>
 
-        {/* Editorial 4-column destination gallery with gentle staggered vertical rhythm on desktop */}
+        {/* Editorial 4-column destination gallery with gentle staggered vertical rhythm */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
           {DESTINATIONS.map((destination, index) => (
             <Reveal
@@ -45,31 +45,31 @@ export function DestinationsSection() {
                 className="group block focus-visible:outline-offset-4"
               >
                 <article className="flex flex-col">
-                    <div className="relative overflow-hidden rounded-[2px] bg-ivory-warm border border-rule transition-colors duration-300 group-hover:border-forest/35 aspect-[3/4]">
-                      <img
-                        src={destination.image}
-                        alt={destination.imageAlt}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
-                      />
+                  <div className="relative overflow-hidden rounded-[2px] bg-ivory-warm border border-rule transition-colors duration-300 group-hover:border-indigo/45 aspect-[3/4]">
+                    <img
+                      src={destination.image}
+                      alt={destination.imageAlt}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
+                    />
+                  </div>
+
+                  <div className="pt-5 flex flex-col">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-rule/80">
+                      <span className="text-[0.69rem] font-semibold uppercase tracking-[0.16em] text-indigo shrink-0">
+                        {destination.shortLabel}
+                      </span>
+                      <span className="text-[0.71rem] text-ink-muted text-right">
+                        {destination.typicalFormat}
+                      </span>
                     </div>
 
-                    <div className="pt-5 flex flex-col">
-                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-rule/80">
-                        <span className="text-[0.69rem] font-semibold uppercase tracking-[0.16em] text-emerald shrink-0">
-                          {destination.shortLabel}
-                        </span>
-                        <span className="text-[0.71rem] text-ink-muted text-right">
-                          {destination.typicalFormat}
-                        </span>
-                      </div>
-
                     <div className="mt-3 flex items-baseline justify-between gap-2">
-                      <h3 className="font-display text-[1.45rem] leading-[1.2] font-normal text-forest group-hover:text-emerald transition-colors duration-200">
+                      <h3 className="font-display text-[1.26rem] leading-[1.26] font-semibold tracking-[-0.018em] text-aubergine group-hover:text-indigo transition-colors duration-200">
                         {destination.name}
                       </h3>
                       <ArrowUpRight
-                        className="h-4 w-4 text-ink-muted shrink-0 transition-all duration-200 group-hover:text-emerald group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        className="h-4 w-4 text-ink-muted shrink-0 transition-all duration-200 group-hover:text-indigo group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         aria-hidden="true"
                       />
                     </div>

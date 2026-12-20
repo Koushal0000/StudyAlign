@@ -22,11 +22,11 @@ export function PlaceholderPage({
           <div className="lg:col-span-7">
             <Reveal immediate>
               <div className="inline-flex items-center gap-3 mb-5">
-                <span className="inline-block h-px w-7 bg-emerald" aria-hidden="true" />
-                <span className="eyebrow-label text-emerald">{eyebrow}</span>
+                <span className="inline-block h-px w-7 bg-indigo" aria-hidden="true" />
+                <span className="eyebrow-label text-indigo">{eyebrow}</span>
               </div>
 
-              <h1 className="font-display text-[clamp(2.25rem,4.4vw,3.4rem)] leading-[1.1] font-normal tracking-[-0.02em] text-forest">
+              <h1 className="font-display text-[clamp(2.05rem,3.9vw,3rem)] leading-[1.12] font-bold tracking-[-0.03em] text-aubergine">
                 {title}
               </h1>
 
@@ -56,27 +56,27 @@ export function PlaceholderPage({
 
           <div className="lg:col-span-5">
             <Reveal immediate delay={0.1}>
-              <aside className="rounded-[2px] border border-rule bg-white p-6 sm:p-8">
-                <div className="flex items-center justify-between gap-4 pb-4 border-b border-rule/80">
-                  <span className="text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-forest">
+              <aside className="rounded-[2px] border border-rule bg-sand/75 p-6 sm:p-8">
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-aubergine/15">
+                  <span className="text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-aubergine">
                     Milestone Preview
                   </span>
-                  <span className="font-mono text-[0.76rem] text-emerald bg-ivory border border-rule px-2.5 py-0.5 rounded-[2px]">
+                  <span className="font-mono text-[0.76rem] text-indigo bg-ivory border border-rule px-2.5 py-0.5 rounded-[2px]">
                     {routeLabel}
                   </span>
                 </div>
 
-                <p className="mt-4 text-[0.88rem] leading-[1.65] text-ink-muted">
+                <p className="mt-4 text-[0.88rem] leading-[1.65] text-charcoal/85">
                   This route is wired and ready for upcoming milestones. Planned highlights:
                 </p>
 
-                <ul className="mt-5 divide-y divide-rule/70 border-t border-rule/70">
+                <ul className="mt-5 divide-y divide-aubergine/12 border-t border-aubergine/12">
                   {plannedItems.map((item, idx) => (
                     <li
                       key={item}
                       className="flex items-start gap-3 py-3 text-[0.88rem] text-charcoal"
                     >
-                      <span className="font-display italic text-gold-muted tabular-nums shrink-0">
+                      <span className="font-display font-semibold text-[0.82rem] text-gold-muted tabular-nums shrink-0 pt-0.5">
                         0{idx + 1}.
                       </span>
                       <span>{item}</span>
@@ -84,8 +84,8 @@ export function PlaceholderPage({
                   ))}
                 </ul>
 
-                <p className="mt-5 pt-4 border-t border-rule/80 text-[0.76rem] text-ink-muted">
-                  Interactive logic for this module is intentionally deferred beyond Milestone 1.
+                <p className="mt-5 pt-4 border-t border-aubergine/15 text-[0.76rem] text-ink-muted">
+                  Interactive logic for this module is intentionally deferred beyond the current milestone.
                 </p>
               </aside>
             </Reveal>

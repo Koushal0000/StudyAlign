@@ -43,7 +43,7 @@ export function Header() {
       className={`sticky top-0 z-50 w-full transition-colors duration-300 border-b ${
         scrolled || menuOpen
           ? 'bg-ivory/96 backdrop-blur-sm border-rule'
-          : 'bg-ivory border-rule/70'
+          : 'bg-ivory border-rule/75'
       }`}
     >
       <div className="container-editorial flex h-[72px] items-center justify-between gap-6">
@@ -63,10 +63,10 @@ export function Header() {
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative py-1 text-[0.875rem] font-medium transition-colors duration-200 whitespace-nowrap ${
+                `relative py-1 text-[0.875rem] font-semibold transition-colors duration-200 whitespace-nowrap ${
                   isActive
-                    ? 'text-forest'
-                    : 'text-ink-muted hover:text-forest'
+                    ? 'text-indigo'
+                    : 'text-charcoal/80 hover:text-indigo'
                 }`
               }
             >
@@ -74,7 +74,7 @@ export function Header() {
                 <>
                   {item.label}
                   <span
-                    className={`absolute left-0 right-0 -bottom-[2px] h-[1.5px] bg-emerald transition-transform duration-300 origin-left ${
+                    className={`absolute left-0 right-0 -bottom-[2px] h-[1.5px] bg-indigo transition-transform duration-300 origin-left ${
                       isActive ? 'scale-x-100' : 'scale-x-0'
                     }`}
                     aria-hidden="true"
@@ -103,7 +103,7 @@ export function Header() {
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-[2px] border border-rule text-forest hover:bg-ivory-warm transition-colors"
+          className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-[2px] border border-rule text-aubergine hover:bg-ivory-warm transition-colors"
         >
           {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
@@ -121,7 +121,7 @@ export function Header() {
               transition={{ duration: 0.2 }}
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
-              className="lg:hidden absolute left-0 right-0 top-[72px] h-[calc(100vh-72px)] bg-forest/35"
+              className="lg:hidden absolute left-0 right-0 top-[72px] h-[calc(100vh-72px)] bg-plum/40"
             />
             <motion.div
               key="mobile-drawer"
@@ -130,7 +130,7 @@ export function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden absolute left-0 right-0 top-[72px] bg-ivory border-b border-rule shadow-[0_18px_36px_-24px_rgba(20,45,40,0.28)]"
+              className="lg:hidden absolute left-0 right-0 top-[72px] bg-ivory border-b border-rule shadow-[0_18px_36px_-24px_rgba(33,28,53,0.32)]"
             >
               <nav aria-label="Mobile" className="container-editorial py-6 flex flex-col">
                 <div className="divide-y divide-rule/80">
@@ -140,8 +140,8 @@ export function Header() {
                       to={item.to}
                       end={item.to === '/'}
                       className={({ isActive }) =>
-                        `flex items-center justify-between py-4 text-[1.05rem] font-display transition-colors ${
-                          isActive ? 'text-emerald' : 'text-forest hover:text-emerald'
+                        `flex items-center justify-between py-4 text-[1.02rem] font-display font-semibold tracking-[-0.015em] transition-colors ${
+                          isActive ? 'text-indigo' : 'text-aubergine hover:text-indigo'
                         }`
                       }
                     >
@@ -150,7 +150,7 @@ export function Header() {
                           <span>{item.label}</span>
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isActive ? 'bg-emerald' : 'bg-transparent'
+                              isActive ? 'bg-indigo' : 'bg-transparent'
                             }`}
                             aria-hidden="true"
                           />

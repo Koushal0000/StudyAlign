@@ -7,7 +7,7 @@ import {
 } from '../../data/courses';
 
 const SELECT_CLASS =
-  'h-10 w-full rounded-[2px] border border-forest/18 bg-white px-3 text-[0.84rem] text-forest transition-colors hover:border-forest/40 focus:border-emerald';
+  'h-10 w-full rounded-[2px] border border-aubergine/18 bg-white px-3 text-[0.84rem] text-charcoal transition-colors hover:border-indigo/50 focus:border-indigo';
 
 export function CatalogueToolbar({
   filters,
@@ -22,7 +22,7 @@ export function CatalogueToolbar({
   onClearFilters,
 }) {
   return (
-    <div className="rounded-[2px] border border-rule-sage bg-white p-4 sm:p-5">
+    <div className="rounded-[2px] border border-rule-lavender bg-ivory p-4 sm:p-5">
       {/* Row 1: Search & sort */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
@@ -39,14 +39,14 @@ export function CatalogueToolbar({
             value={filters.search}
             onChange={(e) => onFilterChange('search', e.target.value)}
             placeholder="Search courses, institutions, cities, or topics..."
-            className="h-11 w-full rounded-[2px] border border-forest/18 bg-ivory/70 pl-10 pr-9 text-[0.88rem] text-forest placeholder:text-ink-muted/80 transition-colors focus:bg-white focus:border-emerald"
+            className="h-11 w-full rounded-[2px] border border-aubergine/18 bg-white pl-10 pr-9 text-[0.88rem] text-charcoal placeholder:text-ink-muted/80 transition-colors hover:border-indigo/45 focus:border-indigo"
           />
           {filters.search && (
             <button
               type="button"
               onClick={() => onFilterChange('search', '')}
               aria-label="Clear search query"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted hover:bg-sage hover:text-forest cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted hover:bg-lavender hover:text-aubergine cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -61,7 +61,7 @@ export function CatalogueToolbar({
             id="catalogue-sort"
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
-            className="h-11 w-full rounded-[2px] border border-forest/18 bg-white px-3 text-[0.84rem] font-medium text-forest transition-colors hover:border-forest/40 focus:border-emerald"
+            className="h-11 w-full rounded-[2px] border border-aubergine/18 bg-white px-3 text-[0.84rem] font-medium text-aubergine transition-colors hover:border-indigo/50 focus:border-indigo"
           >
             <option value="relevance">
               {hasEvaluated ? 'Sort: Profile relevance' : 'Sort: Default order'}
@@ -159,9 +159,9 @@ export function CatalogueToolbar({
           role="status"
           aria-live="polite"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-emerald shrink-0" aria-hidden="true" />
+          <SlidersHorizontal className="h-3.5 w-3.5 text-indigo shrink-0" aria-hidden="true" />
           <span>
-            Showing <strong className="font-semibold text-forest tabular-nums">{resultCount}</strong>{' '}
+            Showing <strong className="font-semibold text-aubergine tabular-nums">{resultCount}</strong>{' '}
             of <span className="tabular-nums">{totalCount}</span> illustrative courses
             {unknownBudgetCount > 0 && (
               <span className="text-ink-muted">
@@ -176,7 +176,7 @@ export function CatalogueToolbar({
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex items-center gap-1.5 font-semibold text-emerald hover:text-forest transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-semibold text-indigo hover:text-aubergine transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Clear filters ({activeFilterCount})</span>

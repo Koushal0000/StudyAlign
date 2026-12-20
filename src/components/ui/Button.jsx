@@ -2,17 +2,17 @@ import { Link } from 'react-router-dom';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-forest text-ivory hover:bg-forest-soft border border-forest hover:border-forest-soft',
-  emerald:
-    'bg-emerald text-white hover:bg-emerald-dark border border-emerald hover:border-emerald-dark',
+    'bg-indigo text-ivory hover:bg-indigo-dark border border-indigo hover:border-indigo-dark',
+  aubergine:
+    'bg-aubergine text-ivory hover:bg-aubergine-soft border border-aubergine hover:border-aubergine-soft',
   gold:
-    'bg-gold text-forest hover:bg-[#e3c68c] border border-gold hover:border-[#e3c68c]',
+    'bg-gold text-plum hover:bg-[#e3c68c] border border-gold hover:border-[#e3c68c]',
   outline:
-    'bg-transparent text-forest border border-forest/25 hover:border-forest hover:bg-forest/[0.04]',
+    'bg-transparent text-aubergine border border-aubergine/28 hover:border-indigo hover:text-indigo hover:bg-indigo/[0.04]',
   'outline-light':
     'bg-transparent text-ivory border border-ivory/35 hover:border-ivory hover:bg-ivory/10',
   ghost:
-    'bg-transparent text-forest border border-transparent hover:text-emerald px-0',
+    'bg-transparent text-aubergine border border-transparent hover:text-indigo px-0',
 };
 
 const SIZE_CLASSES = {
@@ -34,7 +34,7 @@ export function Button({
   ...props
 }) {
   const base =
-    'group inline-flex items-center justify-center rounded-[2px] font-sans font-medium tracking-[0.01em] transition-colors duration-200 whitespace-nowrap cursor-pointer active:translate-y-[0.5px]';
+    'group inline-flex items-center justify-center rounded-[2px] font-sans font-semibold tracking-[0.005em] transition-colors duration-200 whitespace-nowrap cursor-pointer active:translate-y-[0.5px]';
   const classes = `${base} ${VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.primary} ${
     variant === 'ghost' ? 'h-auto py-1 text-[0.875rem] gap-1.5' : SIZE_CLASSES[size] ?? SIZE_CLASSES.md
   } ${className}`;

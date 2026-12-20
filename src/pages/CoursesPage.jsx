@@ -6,7 +6,9 @@ import {
   SAMPLE_COURSES,
   SAMPLE_PROFILE,
 } from '../data/courses';
+import { DESTINATIONS } from '../data/destinations';
 import { useCompare } from '../context/CompareContext';
+import { getCountryBySlug, getSlugByCountry } from '../utils/destinations';
 import { filterCourses, sortCourses } from '../utils/filters';
 import {
   evaluateAndSortCourses,
@@ -32,9 +34,14 @@ const INITIAL_FILTERS = {
 export function CoursesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const modeParam = searchParams.get('mode');
+  const countryParam = searchParams.get('country');
   const highlightedCourseId = searchParams.get('course') ?? '';
 
   const mode = modeParam === 'evaluate' ? 'evaluate' : 'browse';
+  const urlCountryName = useMemo(
+    () => getCountryBySlug(DESTINATIONS, countryParam),
+    [countryParam]
+  );
 
   // Profile evaluation state — held strictly in memory, never persisted
   const [draftProfile, setDraftProfile] = useState(EMPTY_PROFILE);
@@ -42,8 +49,20 @@ export function CoursesPage() {
   const [profileErrors, setProfileErrors] = useState({});
 
   // Catalogue filter & sort state (kept separate from profile evaluation state)
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [filters, setFilters] = useState(() => ({
+    ...INITIAL_FILTERS,
+    country: urlCountryName ?? '',
+  }));
   const [sortBy, setSortBy] = useState('relevance');
+
+  // Synchronize URL ?country=<slug> into catalogue filter state (ignoring unknown slugs safely)
+  useEffect(() => {
+    setFilters((prev) => {
+      const nextCountry = urlCountryName ?? '';
+      if (prev.country === nextCountry) return prev;
+      return { ...prev, country: nextCountry };
+    });
+  }, [urlCountryName]);
 
   const { isSelected, isFull, toggleCourse, selectedCourses } = useCompare();
 
@@ -114,11 +133,27 @@ export function CoursesPage() {
 
   const handleFilterChange = (field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
+
+    if (field === 'country') {
+      const next = new URLSearchParams(searchParams);
+      const slug = getSlugByCountry(DESTINATIONS, value);
+      if (slug) {
+        next.set('country', slug);
+      } else {
+        next.delete('country');
+      }
+      setSearchParams(next, { replace: true });
+    }
   };
 
   const handleClearFilters = () => {
     setFilters(INITIAL_FILTERS);
     setSortBy('relevance');
+    if (searchParams.has('country')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('country');
+      setSearchParams(next, { replace: true });
+    }
   };
 
   // Detect when inputs have been edited after a previous evaluation
@@ -167,7 +202,7 @@ export function CoursesPage() {
 
   return (
     <div
-      className={`bg-sage min-h-[calc(100vh-72px)] ${
+      className={`bg-lavender min-h-[calc(100vh-72px)] ${
         selectedCourses.length > 0 ? 'pb-28 sm:pb-24' : ''
       }`}
     >
@@ -207,10 +242,10 @@ export function CoursesPage() {
             {!showProfilePanel && !evaluatedProfile && (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-[2px] border border-rule-sand bg-sand px-5 py-4">
                 <div>
-                  <p className="text-[0.88rem] font-semibold text-forest">
+                  <p className="text-[0.88rem] font-semibold text-aubergine">
                     Want ranked recommendations tailored to your background?
                   </p>
-                  <p className="text-[0.82rem] text-charcoal/80">
+                  <p className="text-[0.82rem] text-charcoal/85">
                     Browsing works without a profile. Switch anytime to run the transparent
                     rule-based evaluator.
                   </p>
@@ -246,7 +281,7 @@ export function CoursesPage() {
               <div
                 role="status"
                 aria-live="polite"
-                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-[2px] border border-gold-muted/45 bg-sand px-4 py-3 text-[0.83rem] text-forest"
+                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-[2px] border border-gold-muted/45 bg-sand px-4 py-3 text-[0.83rem] text-aubergine"
               >
                 <span>
                   <strong className="font-semibold">Profile inputs updated:</strong> previous
@@ -269,7 +304,7 @@ export function CoursesPage() {
               <div
                 role="status"
                 aria-live="polite"
-                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-[2px] border border-emerald/25 bg-ivory px-4 py-3 text-[0.82rem] text-forest"
+                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-[2px] border border-indigo/28 bg-ivory px-4 py-3 text-[0.82rem] text-aubergine"
               >
                 <span>
                   <strong className="font-semibold">Rule-based evaluation active:</strong>{' '}
@@ -281,7 +316,7 @@ export function CoursesPage() {
                   <button
                     type="button"
                     onClick={() => handleModeChange('evaluate')}
-                    className="font-semibold text-emerald hover:text-forest transition-colors cursor-pointer shrink-0 w-fit"
+                    className="font-semibold text-indigo hover:text-aubergine transition-colors cursor-pointer shrink-0 w-fit"
                   >
                     Edit profile
                   </button>
@@ -306,13 +341,13 @@ export function CoursesPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-[2px] border border-forest/14 bg-white px-6 py-14 text-center">
+              <div className="rounded-[2px] border border-rule-lavender bg-ivory px-6 py-14 text-center">
                 <SearchX
-                  className="mx-auto h-9 w-9 text-emerald/75"
+                  className="mx-auto h-9 w-9 text-indigo/75"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <h2 className="mt-4 font-display text-[1.5rem] font-normal text-forest">
+                <h2 className="mt-4 font-display text-[1.32rem] font-semibold tracking-[-0.02em] text-aubergine">
                   No courses match your current filters.
                 </h2>
                 <p className="mx-auto mt-2 max-w-[44ch] text-[0.9rem] leading-[1.6] text-ink-muted">
@@ -331,18 +366,18 @@ export function CoursesPage() {
             {unknownBudgetCourses.length > 0 && (
               <section
                 aria-labelledby="unknown-budget-heading"
-                className="pt-6 mt-6 border-t border-forest/15 space-y-4"
+                className="pt-6 mt-6 border-t border-aubergine/15 space-y-4"
               >
-                <div className="flex items-start gap-2.5 rounded-[2px] border border-gold-muted/35 bg-sand px-4 py-3 text-[0.83rem] text-forest">
+                <div className="flex items-start gap-2.5 rounded-[2px] border border-gold-muted/40 bg-sand px-4 py-3 text-[0.83rem] text-aubergine">
                   <HelpCircle
                     className="h-4 w-4 text-gold-muted shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div>
-                    <h2 id="unknown-budget-heading" className="font-sans font-semibold text-forest">
+                    <h2 id="unknown-budget-heading" className="font-sans font-semibold text-aubergine">
                       Unlisted tuition ({unknownBudgetCourses.length})
                     </h2>
-                    <p className="mt-0.5 text-charcoal/80">
+                    <p className="mt-0.5 text-charcoal/85">
                       These courses match your other filters, but their tuition is not listed
                       so budget compatibility cannot be confirmed.
                     </p>
@@ -367,8 +402,8 @@ export function CoursesPage() {
             )}
 
             {/* Persistent tuition estimation disclaimer */}
-            <p className="pt-4 border-t border-forest/12 text-[0.78rem] leading-[1.65] text-ink-muted max-w-[72ch]">
-              <strong className="font-semibold text-forest">Tuition note:</strong> Estimated
+            <p className="pt-4 border-t border-aubergine/15 text-[0.78rem] leading-[1.65] text-charcoal/80 max-w-[72ch]">
+              <strong className="font-semibold text-aubergine">Tuition note:</strong> Estimated
               full-course totals multiply quoted annual tuition by duration in months divided
               by 12, assuming unchanged annual fees. Estimates exclude living expenses, visa
               fees, scholarships, and other costs. All courses are fictional demonstrations.

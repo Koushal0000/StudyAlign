@@ -18,7 +18,7 @@ import {
 import { Button } from '../ui/Button';
 
 const CONTROL_BASE =
-  'mt-1.5 block w-full h-11 rounded-[2px] border bg-white px-3.5 text-[0.89rem] text-forest placeholder:text-ink-muted/70 transition-colors hover:border-forest/40 focus:border-emerald';
+  'mt-1.5 block w-full h-11 rounded-[2px] border bg-white px-3.5 text-[0.89rem] text-charcoal placeholder:text-ink-muted/70 transition-colors hover:border-indigo/50 focus:border-indigo';
 
 export function ProfileFormPanel({
   draftProfile,
@@ -53,17 +53,17 @@ export function ProfileFormPanel({
         onClick={() => setMobileOpen((prev) => !prev)}
         aria-expanded={mobileOpen}
         aria-controls="profile-form-body"
-        className="flex lg:hidden w-full items-center justify-between gap-4 px-5 py-4 text-left border-b border-forest/12"
+        className="flex lg:hidden w-full items-center justify-between gap-4 px-5 py-4 text-left border-b border-aubergine/12"
       >
         <div>
-          <span className="block text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-emerald">
+          <span className="block text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-indigo">
             Profile Evaluation
           </span>
-          <span className="mt-0.5 block font-display text-[1.25rem] text-forest leading-tight">
+          <span className="mt-0.5 block font-display text-[1.14rem] font-semibold tracking-[-0.015em] text-aubergine leading-tight">
             {hasEvaluated ? 'Edit academic profile' : 'Tell us about yourself'}
           </span>
         </div>
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border border-forest/20 bg-ivory text-forest">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border border-aubergine/20 bg-ivory text-aubergine">
           {mobileOpen ? (
             <ChevronUp className="h-4 w-4" aria-hidden="true" />
           ) : (
@@ -73,17 +73,17 @@ export function ProfileFormPanel({
       </button>
 
       {/* Desktop panel header */}
-      <div className="hidden lg:block px-6 pt-6 pb-5 border-b border-forest/12">
+      <div className="hidden lg:block px-6 pt-6 pb-5 border-b border-aubergine/12">
         <div className="inline-flex items-center gap-2.5 mb-2">
-          <span className="inline-block h-px w-5 bg-emerald" aria-hidden="true" />
-          <span className="text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-emerald">
+          <span className="inline-block h-px w-5 bg-indigo" aria-hidden="true" />
+          <span className="text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-indigo">
             Profile Evaluation
           </span>
         </div>
-        <h2 className="font-display text-[1.48rem] leading-[1.2] font-normal text-forest">
+        <h2 className="font-display text-[1.28rem] leading-[1.24] font-semibold tracking-[-0.02em] text-aubergine">
           Your academic profile
         </h2>
-        <p className="mt-1.5 text-[0.84rem] leading-[1.58] text-charcoal/80">
+        <p className="mt-1.5 text-[0.84rem] leading-[1.58] text-charcoal/82">
           Rule-based matching runs locally in your browser. No personal details are asked or
           stored.
         </p>
@@ -98,16 +98,16 @@ export function ProfileFormPanel({
           <button
             type="button"
             onClick={onLoadSample}
-            className="inline-flex items-center gap-1.5 rounded-[2px] border border-forest/22 bg-ivory px-3 py-2 text-[0.78rem] font-semibold text-forest hover:border-emerald hover:text-emerald transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[2px] border border-aubergine/24 bg-ivory px-3 py-2 text-[0.78rem] font-semibold text-aubergine hover:border-indigo hover:text-indigo transition-colors cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5 text-emerald shrink-0" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-indigo shrink-0" aria-hidden="true" />
             <span>Load sample profile</span>
           </button>
 
           {hasEvaluated && (
             <span
               className={`text-[0.7rem] font-semibold uppercase tracking-[0.1em] ${
-                isDirty ? 'text-gold-muted' : 'text-emerald'
+                isDirty ? 'text-gold-muted' : 'text-indigo'
               }`}
             >
               {isDirty ? 'Modified' : 'Active'}
@@ -118,7 +118,7 @@ export function ProfileFormPanel({
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
           {/* Group 1: Academic background */}
           <fieldset className="space-y-4">
-            <legend className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-forest/80 pb-2 border-b border-forest/12 w-full">
+            <legend className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-aubergine/85 pb-2 border-b border-aubergine/12 w-full">
               Academic Background
             </legend>
 
@@ -126,9 +126,9 @@ export function ProfileFormPanel({
             <div>
               <label
                 htmlFor="profile-qualification"
-                className="block text-[0.82rem] font-semibold text-forest"
+                className="block text-[0.82rem] font-semibold text-aubergine"
               >
-                Current qualification <span className="text-emerald">*</span>
+                Current qualification <span className="text-indigo">*</span>
               </label>
               <select
                 id="profile-qualification"
@@ -137,7 +137,7 @@ export function ProfileFormPanel({
                 aria-invalid={Boolean(errors.qualification)}
                 aria-describedby={errors.qualification ? 'err-qualification' : undefined}
                 className={`${CONTROL_BASE} ${
-                  errors.qualification ? 'border-[#9B2C2C]' : 'border-forest/20'
+                  errors.qualification ? 'border-[#9B2C2C]' : 'border-aubergine/20'
                 }`}
               >
                 <option value="">Select qualification</option>
@@ -163,9 +163,9 @@ export function ProfileFormPanel({
             <div>
               <label
                 htmlFor="profile-background"
-                className="block text-[0.82rem] font-semibold text-forest"
+                className="block text-[0.82rem] font-semibold text-aubergine"
               >
-                Academic background / field <span className="text-emerald">*</span>
+                Academic background / field <span className="text-indigo">*</span>
               </label>
               <select
                 id="profile-background"
@@ -174,7 +174,7 @@ export function ProfileFormPanel({
                 aria-invalid={Boolean(errors.background)}
                 aria-describedby={errors.background ? 'err-background' : undefined}
                 className={`${CONTROL_BASE} ${
-                  errors.background ? 'border-[#9B2C2C]' : 'border-forest/20'
+                  errors.background ? 'border-[#9B2C2C]' : 'border-aubergine/20'
                 }`}
               >
                 <option value="">Select field of study</option>
@@ -201,9 +201,9 @@ export function ProfileFormPanel({
               <div className="flex items-baseline justify-between gap-2">
                 <label
                   htmlFor="profile-score"
-                  className="block text-[0.82rem] font-semibold text-forest"
+                  className="block text-[0.82rem] font-semibold text-aubergine"
                 >
-                  Academic score (0–100%) <span className="text-emerald">*</span>
+                  Academic score (0–100%) <span className="text-indigo">*</span>
                 </label>
                 <span className="text-[0.72rem] text-ink-muted">Illustrative scale</span>
               </div>
@@ -220,7 +220,7 @@ export function ProfileFormPanel({
                 aria-invalid={Boolean(errors.score)}
                 aria-describedby={errors.score ? 'err-score score-help' : 'score-help'}
                 className={`${CONTROL_BASE} tabular-nums ${
-                  errors.score ? 'border-[#9B2C2C]' : 'border-forest/20'
+                  errors.score ? 'border-[#9B2C2C]' : 'border-aubergine/20'
                 }`}
               />
               <p id="score-help" className="mt-1 text-[0.74rem] text-ink-muted">
@@ -241,7 +241,7 @@ export function ProfileFormPanel({
 
           {/* Group 2: Preferences & budget */}
           <fieldset className="space-y-4">
-            <legend className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-forest/80 pb-2 border-b border-forest/12 w-full">
+            <legend className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-aubergine/85 pb-2 border-b border-aubergine/12 w-full">
               Study Preferences
             </legend>
 
@@ -249,9 +249,9 @@ export function ProfileFormPanel({
             <div>
               <span
                 id="study-level-label"
-                className="block text-[0.82rem] font-semibold text-forest mb-2"
+                className="block text-[0.82rem] font-semibold text-aubergine mb-2"
               >
-                Preferred study level <span className="text-emerald">*</span>
+                Preferred study level <span className="text-indigo">*</span>
               </span>
               <div
                 role="radiogroup"
@@ -266,8 +266,8 @@ export function ProfileFormPanel({
                       key={level}
                       className={`flex h-11 cursor-pointer items-center justify-center rounded-[2px] border text-[0.84rem] font-medium transition-colors ${
                         selected
-                          ? 'border-forest bg-forest text-ivory'
-                          : 'border-forest/20 bg-white text-forest hover:border-forest/45'
+                          ? 'border-indigo bg-indigo text-ivory'
+                          : 'border-aubergine/20 bg-white text-aubergine hover:border-indigo/50'
                       }`}
                     >
                       <input
@@ -298,9 +298,9 @@ export function ProfileFormPanel({
             <div>
               <label
                 htmlFor="profile-subject"
-                className="block text-[0.82rem] font-semibold text-forest"
+                className="block text-[0.82rem] font-semibold text-aubergine"
               >
-                Subject interest <span className="text-emerald">*</span>
+                Subject interest <span className="text-indigo">*</span>
               </label>
               <select
                 id="profile-subject"
@@ -309,7 +309,7 @@ export function ProfileFormPanel({
                 aria-invalid={Boolean(errors.subjectInterest)}
                 aria-describedby={errors.subjectInterest ? 'err-subject' : undefined}
                 className={`${CONTROL_BASE} ${
-                  errors.subjectInterest ? 'border-[#9B2C2C]' : 'border-forest/20'
+                  errors.subjectInterest ? 'border-[#9B2C2C]' : 'border-aubergine/20'
                 }`}
               >
                 <option value="">Select subject interest</option>
@@ -335,7 +335,7 @@ export function ProfileFormPanel({
             <div>
               <label
                 htmlFor="profile-destination"
-                className="block text-[0.82rem] font-semibold text-forest"
+                className="block text-[0.82rem] font-semibold text-aubergine"
               >
                 Preferred destination
               </label>
@@ -343,7 +343,7 @@ export function ProfileFormPanel({
                 id="profile-destination"
                 value={draftProfile.destination}
                 onChange={(e) => onFieldChange('destination', e.target.value)}
-                className={`${CONTROL_BASE} border-forest/20`}
+                className={`${CONTROL_BASE} border-aubergine/20`}
               >
                 <option value="Any Destination">Any Destination</option>
                 {DESTINATION_OPTIONS.map((item) => (
@@ -358,7 +358,7 @@ export function ProfileFormPanel({
             <div>
               <label
                 htmlFor="profile-budget"
-                className="block text-[0.82rem] font-semibold text-forest"
+                className="block text-[0.82rem] font-semibold text-aubergine"
               >
                 Maximum total tuition (USD)
               </label>
@@ -369,7 +369,7 @@ export function ProfileFormPanel({
                 aria-invalid={Boolean(errors.maxBudgetUSD)}
                 aria-describedby={errors.maxBudgetUSD ? 'err-budget budget-help' : 'budget-help'}
                 className={`${CONTROL_BASE} tabular-nums ${
-                  errors.maxBudgetUSD ? 'border-[#9B2C2C]' : 'border-forest/20'
+                  errors.maxBudgetUSD ? 'border-[#9B2C2C]' : 'border-aubergine/20'
                 }`}
               >
                 {PROFILE_BUDGET_PRESETS.map((preset) => (
@@ -400,7 +400,7 @@ export function ProfileFormPanel({
               <p
                 role="status"
                 aria-live="polite"
-                className="rounded-[2px] border border-gold-muted/40 bg-ivory px-3 py-2 text-[0.77rem] font-medium text-forest"
+                className="rounded-[2px] border border-gold-muted/45 bg-ivory px-3 py-2 text-[0.77rem] font-medium text-aubergine"
               >
                 Inputs changed — re-evaluate to refresh recommendations.
               </p>
@@ -415,7 +415,7 @@ export function ProfileFormPanel({
               variant="outline"
               size="md"
               onClick={onReset}
-              className="w-full border-forest/20 bg-ivory/60 hover:bg-ivory"
+              className="w-full border-aubergine/22 bg-ivory/75 hover:bg-ivory"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset Profile</span>
@@ -425,32 +425,32 @@ export function ProfileFormPanel({
 
         {/* Active evaluation mini-summary */}
         {hasEvaluated && !isDirty && evaluationSummary && (
-          <div className="mt-6 pt-5 border-t border-forest/15">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-forest/80 mb-3">
+          <div className="mt-6 pt-5 border-t border-aubergine/15">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-aubergine/85 mb-3">
               Evaluation Summary
             </p>
             <dl className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-[2px] border border-emerald/30 bg-sage px-2 py-2.5">
-                <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-emerald">
+              <div className="rounded-[2px] border border-indigo/30 bg-lavender px-2 py-2.5">
+                <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-indigo">
                   Strong
                 </dt>
-                <dd className="mt-0.5 font-display text-[1.25rem] text-forest tabular-nums leading-none">
+                <dd className="mt-0.5 font-display text-[1.2rem] font-bold text-aubergine tabular-nums leading-none">
                   {evaluationSummary.strong}
                 </dd>
               </div>
-              <div className="rounded-[2px] border border-gold-muted/40 bg-ivory px-2 py-2.5">
+              <div className="rounded-[2px] border border-gold-muted/45 bg-ivory px-2 py-2.5">
                 <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-gold-muted">
                   Potential
                 </dt>
-                <dd className="mt-0.5 font-display text-[1.25rem] text-forest tabular-nums leading-none">
+                <dd className="mt-0.5 font-display text-[1.2rem] font-bold text-aubergine tabular-nums leading-none">
                   {evaluationSummary.potential}
                 </dd>
               </div>
-              <div className="rounded-[2px] border border-forest/15 bg-white px-2 py-2.5">
+              <div className="rounded-[2px] border border-aubergine/15 bg-white px-2 py-2.5">
                 <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-ink-muted">
                   Limited
                 </dt>
-                <dd className="mt-0.5 font-display text-[1.25rem] text-charcoal tabular-nums leading-none">
+                <dd className="mt-0.5 font-display text-[1.2rem] font-bold text-charcoal tabular-nums leading-none">
                   {evaluationSummary.limited}
                 </dd>
               </div>
@@ -458,8 +458,8 @@ export function ProfileFormPanel({
           </div>
         )}
 
-        <p className="mt-5 pt-4 border-t border-forest/12 flex items-start gap-2 text-[0.74rem] leading-[1.55] text-ink-muted">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="mt-5 pt-4 border-t border-aubergine/12 flex items-start gap-2 text-[0.74rem] leading-[1.55] text-ink-muted">
+          <ShieldCheck className="h-3.5 w-3.5 text-indigo shrink-0 mt-0.5" aria-hidden="true" />
           <span>
             This profile is held temporarily in memory only and resets when you leave or
             refresh the page.

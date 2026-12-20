@@ -22,25 +22,25 @@ import { CourseIcon } from './CourseIcon';
 
 const FIT_BADGE_STYLES = {
   [FIT_CATEGORIES.STRONG]: {
-    wrapper: 'bg-forest text-ivory border border-forest',
+    wrapper: 'bg-indigo text-ivory border border-indigo',
     icon: CheckCircle2,
-    accentBorder: 'border-l-[3px] border-l-emerald',
+    accentBorder: 'border-l-[3px] border-l-indigo',
   },
   [FIT_CATEGORIES.POTENTIAL]: {
-    wrapper: 'bg-sand text-forest border border-gold-muted/50',
+    wrapper: 'bg-sand text-aubergine border border-gold-muted/55',
     icon: AlertTriangle,
     accentBorder: 'border-l-[3px] border-l-gold-muted',
   },
   [FIT_CATEGORIES.LIMITED]: {
-    wrapper: 'bg-ivory-warm text-charcoal border border-forest/20',
+    wrapper: 'bg-ivory-warm text-charcoal border border-aubergine/20',
     icon: MinusCircle,
-    accentBorder: 'border-l-[3px] border-l-ink-muted/50',
+    accentBorder: 'border-l-[3px] border-l-ink-muted/55',
   },
 };
 
 function CheckStatusIcon({ status }) {
   if (status === 'met') {
-    return <CheckCircle2 className="h-3.5 w-3.5 text-emerald shrink-0 mt-0.5" aria-hidden="true" />;
+    return <CheckCircle2 className="h-3.5 w-3.5 text-indigo shrink-0 mt-0.5" aria-hidden="true" />;
   }
   if (status === 'unknown') {
     return <HelpCircle className="h-3.5 w-3.5 text-gold-muted shrink-0 mt-0.5" aria-hidden="true" />;
@@ -50,9 +50,9 @@ function CheckStatusIcon({ status }) {
 
 /**
  * Signature StudyAlign tuition presentation block.
- * - Full course: Warm Ivory surface, quoted total fee (no duplicate figure)
+ * - Full course: Soft Lavender tint, quoted total fee (no duplicate figure)
  * - Annual: subtle Warm Sand panel highlighting estimated full-course total
- * - Missing: neutral Ivory surface clearly labelled "Not listed"
+ * - Missing: neutral Warm Ivory surface clearly labelled "Not listed"
  */
 function TuitionPanel({ course, compact = false }) {
   const totalInfo = getEstimatedTotalTuition(course);
@@ -60,10 +60,10 @@ function TuitionPanel({ course, compact = false }) {
   const isFullCourse = course.tuitionBasis === 'full course';
 
   const surfaceClass = isMissingTuition
-    ? 'border-forest/12 bg-ivory'
+    ? 'border-rule bg-ivory-warm/70'
     : isFullCourse
-      ? 'border-forest/12 bg-ivory'
-      : 'border-gold-muted/35 bg-sand';
+      ? 'border-rule-lavender bg-lavender/65'
+      : 'border-gold-muted/40 bg-sand';
 
   return (
     <div className={`rounded-[2px] border px-3.5 ${compact ? 'py-2.5' : 'py-3'} ${surfaceClass}`}>
@@ -74,10 +74,10 @@ function TuitionPanel({ course, compact = false }) {
         <span
           className={`inline-flex items-center rounded-[2px] px-2 py-0.5 text-[0.63rem] font-semibold uppercase tracking-[0.07em] ${
             isMissingTuition
-              ? 'bg-ivory-warm text-ink-muted border border-forest/15'
+              ? 'bg-white text-ink-muted border border-aubergine/15'
               : isFullCourse
-                ? 'bg-forest text-ivory'
-                : 'bg-white text-forest border border-gold-muted/45'
+                ? 'bg-aubergine text-ivory'
+                : 'bg-ivory text-aubergine border border-gold-muted/45'
           }`}
         >
           {isMissingTuition ? 'Not listed' : formatTuitionBasis(course.tuitionBasis)}
@@ -86,14 +86,14 @@ function TuitionPanel({ course, compact = false }) {
 
       {isMissingTuition ? (
         <div className="mt-1.5 flex items-baseline justify-between gap-2 flex-wrap">
-          <p className="font-display text-[1.28rem] leading-none font-normal text-charcoal/80">
+          <p className="font-display text-[1.18rem] leading-none font-semibold tracking-[-0.015em] text-charcoal/80">
             Not listed
           </p>
           <span className="text-[0.72rem] text-ink-muted">Fee schedule pending</span>
         </div>
       ) : (
         <div className="mt-1.5 flex items-baseline justify-between gap-2 flex-wrap">
-          <p className="font-display text-[1.42rem] leading-none font-medium text-forest tabular-nums">
+          <p className="font-display text-[1.32rem] leading-none font-bold tracking-[-0.025em] text-aubergine tabular-nums">
             {formatUSD(course.tuitionUSD)}
             {!isFullCourse && (
               <span className="ml-1 font-sans text-[0.74rem] font-medium text-ink-muted">
@@ -104,10 +104,13 @@ function TuitionPanel({ course, compact = false }) {
 
           {totalInfo?.isEstimate ? (
             <span className="text-[0.74rem] font-medium text-charcoal/85 tabular-nums">
-              Est. total: <strong className="font-semibold text-forest">{formatUSD(totalInfo.amount)}</strong>
+              Est. total:{' '}
+              <strong className="font-semibold text-aubergine">
+                {formatUSD(totalInfo.amount)}
+              </strong>
             </span>
           ) : (
-            <span className="text-[0.73rem] font-medium text-emerald">
+            <span className="text-[0.73rem] font-medium text-indigo">
               Total quoted fee
             </span>
           )}
@@ -138,27 +141,27 @@ export function CourseCard({
   return (
     <article
       id={`course-${course.id}`}
-      className={`group scroll-mt-[96px] flex flex-col h-full rounded-[2px] border bg-white transition-all duration-200 hover:-translate-y-[1px] hover:shadow-[0_12px_26px_-22px_rgba(20,45,40,0.38)] ${
+      className={`group scroll-mt-[96px] flex flex-col h-full rounded-[2px] border bg-ivory transition-all duration-200 hover:-translate-y-[1px] hover:shadow-[0_12px_26px_-22px_rgba(33,28,53,0.34)] ${
         isHighlighted
-          ? 'border-emerald ring-1 ring-emerald/35'
-          : 'border-forest/14 hover:border-emerald/45'
+          ? 'border-indigo ring-1 ring-indigo/40'
+          : 'border-rule-lavender hover:border-indigo/50'
       } ${badge ? badge.accentBorder : ''}`}
     >
-      <div className={`flex flex-col flex-1 ${isGrid ? 'p-5' : 'p-5 sm:p-5'}`}>
-        {/* Top meta row with distinctive sage subject icon container */}
-        <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-rule/80">
+      <div className="flex flex-col flex-1 p-5">
+        {/* Top meta row with Soft Lavender subject icon container */}
+        <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-rule/85">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border border-rule-sage bg-sage text-emerald transition-colors group-hover:border-emerald/35">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border border-rule-lavender bg-lavender text-indigo transition-colors group-hover:border-indigo/35">
               <CourseIcon iconKey={course.iconKey} className="h-[17px] w-[17px]" strokeWidth={1.65} />
             </span>
 
             <div className="min-w-0">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-emerald tabular-nums leading-snug">
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-indigo tabular-nums leading-snug">
                 {course.code}
                 <span className="mx-1.5 text-rule font-normal" aria-hidden="true">
                   /
                 </span>
-                <span className="text-forest/85">{course.subjectCategory}</span>
+                <span className="text-aubergine/90">{course.subjectCategory}</span>
               </p>
               <p className="text-[0.72rem] font-medium text-ink-muted leading-snug">
                 {course.level} &middot; {course.country}
@@ -168,7 +171,7 @@ export function CourseCard({
 
           <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
             {isHighlighted && (
-              <span className="inline-flex items-center rounded-[2px] border border-emerald/35 bg-sage px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.07em] text-emerald">
+              <span className="inline-flex items-center rounded-[2px] border border-indigo/35 bg-lavender px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.07em] text-indigo">
                 Featured selection
               </span>
             )}
@@ -187,7 +190,7 @@ export function CourseCard({
         {/* Body layout: compact vertical for Browse 2-col grid, balanced split for Evaluate list */}
         {isGrid ? (
           <div className="mt-4 flex flex-col flex-1">
-            <h3 className="font-display text-[1.28rem] sm:text-[1.34rem] leading-[1.24] font-normal text-forest group-hover:text-emerald transition-colors">
+            <h3 className="font-display text-[1.14rem] sm:text-[1.18rem] leading-[1.3] font-semibold tracking-[-0.015em] text-aubergine group-hover:text-indigo transition-colors">
               {course.title}
             </h3>
 
@@ -203,12 +206,12 @@ export function CourseCard({
               {course.summary}
             </p>
 
-            <dl className="mt-4 mb-4 grid grid-cols-3 gap-2 border-y border-rule/75 py-2.5 text-[0.76rem]">
+            <dl className="mt-4 mb-4 grid grid-cols-3 gap-2 border-y border-rule/80 py-2.5 text-[0.76rem]">
               <div>
                 <dt className="text-[0.64rem] uppercase tracking-[0.08em] text-ink-muted">
                   Duration
                 </dt>
-                <dd className="mt-0.5 font-semibold text-forest tabular-nums leading-snug">
+                <dd className="mt-0.5 font-semibold text-aubergine tabular-nums leading-snug">
                   {formatDurationMonths(course.durationMonths)}
                 </dd>
               </div>
@@ -216,7 +219,7 @@ export function CourseCard({
                 <dt className="text-[0.64rem] uppercase tracking-[0.08em] text-ink-muted">
                   Intake
                 </dt>
-                <dd className="mt-0.5 font-semibold text-forest tabular-nums leading-snug">
+                <dd className="mt-0.5 font-semibold text-aubergine tabular-nums leading-snug">
                   {course.intake}
                 </dd>
               </div>
@@ -224,7 +227,7 @@ export function CourseCard({
                 <dt className="text-[0.64rem] uppercase tracking-[0.08em] text-ink-muted">
                   Sample min
                 </dt>
-                <dd className="mt-0.5 font-semibold text-forest tabular-nums leading-snug">
+                <dd className="mt-0.5 font-semibold text-aubergine tabular-nums leading-snug">
                   {course.minScore}% &middot; {course.minQualification === 'High School' ? 'HS' : 'Deg.'}
                 </dd>
               </div>
@@ -237,7 +240,7 @@ export function CourseCard({
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-start">
             <div className="xl:col-span-7">
-              <h3 className="font-display text-[1.34rem] sm:text-[1.42rem] leading-[1.22] font-normal text-forest group-hover:text-emerald transition-colors">
+              <h3 className="font-display text-[1.18rem] sm:text-[1.24rem] leading-[1.28] font-semibold tracking-[-0.015em] text-aubergine group-hover:text-indigo transition-colors">
                 {course.title}
               </h3>
 
@@ -258,17 +261,17 @@ export function CourseCard({
               <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.8rem]">
                 <div className="flex items-baseline gap-1.5">
                   <dt className="text-ink-muted">Duration:</dt>
-                  <dd className="font-semibold text-forest tabular-nums">
+                  <dd className="font-semibold text-aubergine tabular-nums">
                     {formatDurationMonths(course.durationMonths)}
                   </dd>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <dt className="text-ink-muted">Intake:</dt>
-                  <dd className="font-semibold text-forest tabular-nums">{course.intake}</dd>
+                  <dd className="font-semibold text-aubergine tabular-nums">{course.intake}</dd>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <dt className="text-ink-muted">Sample min:</dt>
-                  <dd className="font-semibold text-forest tabular-nums">
+                  <dd className="font-semibold text-aubergine tabular-nums">
                     {course.minScore}% ({course.minQualification})
                   </dd>
                 </div>
@@ -283,7 +286,7 @@ export function CourseCard({
 
         {/* Compact evaluation summary line when active */}
         {evaluation && (
-          <p className="mt-3.5 rounded-[2px] border border-rule-sage bg-sage/60 px-3 py-2 text-[0.8rem] text-forest">
+          <p className="mt-3.5 rounded-[2px] border border-rule-lavender bg-lavender/65 px-3 py-2 text-[0.8rem] text-aubergine">
             {evaluation.summary}
           </p>
         )}
@@ -292,7 +295,7 @@ export function CourseCard({
         <div
           className={`${
             isGrid ? 'mt-3.5' : 'mt-4'
-          } pt-3.5 border-t border-rule/80 flex flex-wrap items-center justify-between gap-2.5`}
+          } pt-3.5 border-t border-rule/85 flex flex-wrap items-center justify-between gap-2.5`}
         >
           {evaluation ? (
             <button
@@ -300,7 +303,7 @@ export function CourseCard({
               onClick={() => setExpanded((prev) => !prev)}
               aria-expanded={expanded}
               aria-controls={`explain-${course.id}`}
-              className="inline-flex items-center gap-1.5 h-9 text-[0.81rem] font-semibold text-emerald hover:text-forest transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 text-[0.81rem] font-semibold text-indigo hover:text-aubergine transition-colors cursor-pointer"
             >
               <span>{expanded ? 'Hide match details' : 'View match details'}</span>
               {expanded ? (
@@ -335,10 +338,10 @@ export function CourseCard({
               }
               className={`inline-flex h-9 items-center gap-1.5 rounded-[2px] border px-3 text-[0.8rem] font-semibold transition-colors whitespace-nowrap ${
                 isSelected
-                  ? 'border-forest bg-forest text-ivory hover:bg-forest-soft cursor-pointer'
+                  ? 'border-indigo bg-indigo text-ivory hover:bg-indigo-dark cursor-pointer'
                   : compareDisabled
-                    ? 'border-forest/12 bg-ivory-warm text-ink-muted/70 cursor-not-allowed'
-                    : 'border-forest/22 bg-white text-forest hover:border-emerald hover:text-emerald cursor-pointer'
+                    ? 'border-aubergine/12 bg-ivory-warm text-ink-muted/70 cursor-not-allowed'
+                    : 'border-aubergine/24 bg-white text-aubergine hover:border-indigo hover:text-indigo cursor-pointer'
               }`}
             >
               {isSelected ? (
@@ -366,11 +369,11 @@ export function CourseCard({
             animate={{ opacity: 1, height: 'auto' }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-rule bg-ivory/80"
+            className="overflow-hidden border-t border-rule bg-white/85"
           >
             <div className="p-5 grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
-                <h4 className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-forest pb-2 border-b border-forest/15">
+                <h4 className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-aubergine pb-2 border-b border-aubergine/15">
                   Mandatory Sample Requirements
                 </h4>
                 <ul className="mt-3 space-y-2">
@@ -381,7 +384,7 @@ export function CourseCard({
                     >
                       <CheckStatusIcon status={check.status} />
                       <span>
-                        <strong className="font-semibold text-forest">{check.label}:</strong>{' '}
+                        <strong className="font-semibold text-aubergine">{check.label}:</strong>{' '}
                         {check.message}
                       </span>
                     </li>
@@ -390,7 +393,7 @@ export function CourseCard({
               </div>
 
               <div>
-                <h4 className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-forest pb-2 border-b border-forest/15">
+                <h4 className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-aubergine pb-2 border-b border-aubergine/15">
                   Preferences &amp; Budget Check
                 </h4>
                 <ul className="mt-3 space-y-2">
@@ -401,7 +404,7 @@ export function CourseCard({
                     >
                       <CheckStatusIcon status={check.status} />
                       <span>
-                        <strong className="font-semibold text-forest">{check.label}:</strong>{' '}
+                        <strong className="font-semibold text-aubergine">{check.label}:</strong>{' '}
                         {check.message}
                       </span>
                     </li>

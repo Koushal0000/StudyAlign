@@ -7,7 +7,7 @@ export function FinalCtaSection() {
     <section
       aria-labelledby="final-cta-heading"
       data-surface="dark"
-      className="relative bg-forest text-ivory on-dark overflow-hidden py-24 lg:py-32"
+      className="relative bg-aubergine text-ivory on-dark overflow-hidden py-24 lg:py-32"
     >
       {/* Subtle architectural linework motif — restrained, no glowing gradients */}
       <svg
@@ -33,12 +33,10 @@ export function FinalCtaSection() {
 
               <h2
                 id="final-cta-heading"
-                className="font-display text-[clamp(2.35rem,4.6vw,3.95rem)] leading-[1.08] font-normal tracking-[-0.02em] text-ivory max-w-[16ch]"
+                className="font-display text-[clamp(2.1rem,4.1vw,3.45rem)] leading-[1.09] font-bold tracking-[-0.032em] text-ivory max-w-[17ch]"
               >
                 The right course starts with the{' '}
-                <em className="font-display italic font-normal text-gold">
-                  right questions.
-                </em>
+                <span className="text-gold">right questions.</span>
               </h2>
             </Reveal>
           </div>

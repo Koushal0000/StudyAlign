@@ -32,15 +32,15 @@ export function CompareTray() {
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-midnight text-ivory on-dark shadow-[0_-14px_34px_-18px_rgba(13,33,29,0.55)]"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/35 bg-plum text-ivory on-dark shadow-[0_-14px_34px_-18px_rgba(33,28,53,0.6)]"
           >
             <div className="container-editorial py-3.5 sm:py-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4 min-w-0">
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="inline-flex items-center rounded-[2px] bg-gold px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-forest tabular-nums">
+                  <span className="inline-flex items-center rounded-[2px] bg-gold px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-plum tabular-nums">
                     {selectedCourses.length} / {maxSelection}
                   </span>
-                  <span className="text-[0.8rem] text-ivory/80">
+                  <span className="text-[0.8rem] text-lavender">
                     {isFull ? 'Comparison selection full' : 'Select 1 more to compare'}
                   </span>
                 </div>
@@ -49,7 +49,7 @@ export function CompareTray() {
                   {selectedCourses.map((course) => (
                     <li
                       key={course.id}
-                      className="inline-flex max-w-full items-center gap-2 rounded-[2px] border border-ivory/22 bg-forest px-2.5 py-1.5 text-[0.78rem] text-ivory"
+                      className="inline-flex max-w-full items-center gap-2 rounded-[2px] border border-ivory/22 bg-aubergine px-2.5 py-1.5 text-[0.78rem] text-ivory"
                     >
                       <span className="truncate max-w-[200px] sm:max-w-[230px]">
                         {course.title}
@@ -58,7 +58,7 @@ export function CompareTray() {
                         type="button"
                         onClick={() => removeCourse(course.id)}
                         aria-label={`Remove ${course.title} from comparison`}
-                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-ivory/75 hover:bg-ivory/15 hover:text-ivory cursor-pointer"
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-lavender hover:bg-ivory/15 hover:text-ivory cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -71,7 +71,7 @@ export function CompareTray() {
                 <button
                   type="button"
                   onClick={clearComparison}
-                  className="text-[0.8rem] font-medium text-ivory/75 hover:text-ivory transition-colors cursor-pointer"
+                  className="text-[0.8rem] font-medium text-lavender hover:text-ivory transition-colors cursor-pointer"
                 >
                   Clear
                 </button>
