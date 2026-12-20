@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Scale } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowRight, Scale, Sparkles } from 'lucide-react';
 import { useCompare } from '../context/CompareContext';
 import { buildComparisonRows, getComparisonInsights } from '../utils/compare';
 import { CompareHero } from '../components/compare/CompareHero';
@@ -10,6 +11,9 @@ import { ComparisonTable } from '../components/compare/ComparisonTable';
 import { Button } from '../components/ui/Button';
 
 export function ComparePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sampleParam = searchParams.get('sample');
+
   const {
     slots,
     slotCourses,
@@ -17,10 +21,22 @@ export function ComparePage() {
     clearSlot,
     swapSlots,
     clearComparison,
+    loadSampleComparison,
     statusMessage,
   } = useCompare();
 
   const [differencesOnly, setDifferencesOnly] = useState(false);
+
+  // Only populate sample courses when explicitly arriving via ?sample=true.
+  // Normal navigation to /compare preserves existing selections.
+  useEffect(() => {
+    if (sampleParam !== 'true') return;
+    loadSampleComparison();
+    setDifferencesOnly(false);
+    const next = new URLSearchParams(searchParams);
+    next.delete('sample');
+    setSearchParams(next, { replace: true });
+  }, [sampleParam, loadSampleComparison, searchParams, setSearchParams]);
 
   const [courseA, courseB] = slotCourses;
   const bothSelected = Boolean(courseA && courseB);
@@ -78,7 +94,19 @@ export function ComparePage() {
                 directly from the course catalogue.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Button to="/courses" variant="primary" size="md">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  onClick={() => {
+                    loadSampleComparison();
+                    setDifferencesOnly(false);
+                  }}
+                >
+                  <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
+                  <span>Load Sample Comparison</span>
+                </Button>
+                <Button to="/courses" variant="outline" size="md">
                   <span>Explore Courses</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -122,7 +150,11 @@ export function ComparePage() {
               {/* Full comparison experience when both courses selected */}
               {bothSelected && (
                 <>
-                  <ComparisonInsights insights={insights} />
+                  <ComparisonInsights
+                    insights={insights}
+                    courseA={courseA}
+                    courseB={courseB}
+                  />
                   <ComparisonTable
                     courseA={courseA}
                     courseB={courseB}

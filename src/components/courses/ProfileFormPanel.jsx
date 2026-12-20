@@ -15,6 +15,7 @@ import {
   STUDY_LEVEL_OPTIONS,
   SUBJECT_CATEGORIES,
 } from '../../data/courses';
+import { FIT_CATEGORIES, FIT_FILTER_ALL } from '../../utils/matching';
 import { Button } from '../ui/Button';
 
 const CONTROL_BASE =
@@ -26,6 +27,8 @@ export function ProfileFormPanel({
   hasEvaluated,
   isDirty = false,
   evaluationSummary,
+  activeFitFilter = FIT_FILTER_ALL,
+  onFitFilterChange,
   onFieldChange,
   onEvaluate,
   onLoadSample,
@@ -423,38 +426,69 @@ export function ProfileFormPanel({
           </div>
         </form>
 
-        {/* Active evaluation mini-summary */}
+        {/* Active evaluation mini-summary — interactive tiles toggle recommendation filters */}
         {hasEvaluated && !isDirty && evaluationSummary && (
           <div className="mt-6 pt-5 border-t border-aubergine/15">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-aubergine/85 mb-3">
-              Evaluation Summary
-            </p>
-            <dl className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-[2px] border border-indigo/30 bg-lavender px-2 py-2.5">
-                <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-indigo">
-                  Strong
-                </dt>
-                <dd className="mt-0.5 font-display text-[1.2rem] font-bold text-aubergine tabular-nums leading-none">
-                  {evaluationSummary.strong}
-                </dd>
-              </div>
-              <div className="rounded-[2px] border border-gold-muted/45 bg-ivory px-2 py-2.5">
-                <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-gold-muted">
-                  Potential
-                </dt>
-                <dd className="mt-0.5 font-display text-[1.2rem] font-bold text-aubergine tabular-nums leading-none">
-                  {evaluationSummary.potential}
-                </dd>
-              </div>
-              <div className="rounded-[2px] border border-aubergine/15 bg-white px-2 py-2.5">
-                <dt className="text-[0.66rem] font-semibold uppercase tracking-[0.06em] text-ink-muted">
-                  Limited
-                </dt>
-                <dd className="mt-0.5 font-display text-[1.2rem] font-bold text-charcoal tabular-nums leading-none">
-                  {evaluationSummary.limited}
-                </dd>
-              </div>
-            </dl>
+            <div className="flex items-baseline justify-between gap-2 mb-3">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-aubergine/90">
+                Evaluation Summary
+              </p>
+              <span className="text-[0.7rem] text-ink-muted">Click to filter</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center" role="group" aria-label="Filter courses by evaluation category">
+              {[
+                {
+                  category: FIT_CATEGORIES.STRONG,
+                  label: 'Strong',
+                  count: evaluationSummary.strong,
+                  idle: 'border-indigo/30 bg-lavender text-indigo hover:border-indigo',
+                  active: 'border-indigo bg-indigo text-ivory ring-2 ring-indigo/25',
+                },
+                {
+                  category: FIT_CATEGORIES.POTENTIAL,
+                  label: 'Potential',
+                  count: evaluationSummary.potential,
+                  idle: 'border-gold-muted/45 bg-ivory text-gold-muted hover:border-gold-muted',
+                  active: 'border-gold-muted bg-gold-muted text-ivory ring-2 ring-gold-muted/25',
+                },
+                {
+                  category: FIT_CATEGORIES.LIMITED,
+                  label: 'Limited',
+                  count: evaluationSummary.limited,
+                  idle: 'border-aubergine/18 bg-white text-ink-muted hover:border-aubergine/45',
+                  active: 'border-aubergine bg-aubergine text-ivory ring-2 ring-aubergine/20',
+                },
+              ].map((tile) => {
+                const isSelected = activeFitFilter === tile.category;
+                const handleClick = () => {
+                  if (!onFitFilterChange) return;
+                  onFitFilterChange(isSelected ? FIT_FILTER_ALL : tile.category);
+                };
+                return (
+                  <button
+                    key={tile.category}
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-label={`Filter to ${tile.category} (${tile.count} courses)`}
+                    onClick={handleClick}
+                    className={`rounded-[2px] border px-2 py-2.5 transition-colors cursor-pointer ${
+                      isSelected ? tile.active : tile.idle
+                    }`}
+                  >
+                    <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.06em]">
+                      {tile.label}
+                    </span>
+                    <span
+                      className={`mt-0.5 block font-display text-[1.2rem] font-bold tabular-nums leading-none ${
+                        isSelected ? 'text-ivory' : 'text-aubergine'
+                      }`}
+                    >
+                      {tile.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 

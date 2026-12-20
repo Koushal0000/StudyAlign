@@ -49,9 +49,13 @@ export function CompareTray() {
                   {selectedCourses.map((course) => (
                     <li
                       key={course.id}
-                      className="inline-flex max-w-full items-center gap-2 rounded-[2px] border border-ivory/22 bg-aubergine px-2.5 py-1.5 text-[0.78rem] text-ivory"
+                      title={course.title}
+                      className="inline-flex max-w-full items-center gap-2 rounded-[2px] border border-ivory/22 bg-aubergine px-2.5 py-1.5 text-[0.79rem] text-ivory"
                     >
-                      <span className="truncate max-w-[200px] sm:max-w-[230px]">
+                      <span
+                        title={course.title}
+                        className="truncate max-w-[200px] sm:max-w-[260px] lg:max-w-[290px]"
+                      >
                         {course.title}
                       </span>
                       <button

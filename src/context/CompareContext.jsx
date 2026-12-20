@@ -3,6 +3,7 @@ import { SAMPLE_COURSES } from '../data/courses';
 import {
   getValidCourseById,
   MAX_COMPARE_COURSES,
+  resolveSampleCompareIds,
   setCompareSlot,
   swapCompareSlots,
 } from '../utils/compare';
@@ -122,6 +123,18 @@ export function CompareProvider({ children }) {
     setStatusMessage('Comparison selection cleared.');
   }, []);
 
+  const loadSampleComparison = useCallback(() => {
+    const sampleIds = resolveSampleCompareIds(VALID_COURSE_IDS);
+    if (!sampleIds) return 'invalid';
+    setSlots(sampleIds);
+    const courseA = getValidCourseById(SAMPLE_COURSES, sampleIds[0]);
+    const courseB = getValidCourseById(SAMPLE_COURSES, sampleIds[1]);
+    setStatusMessage(
+      `Sample comparison loaded: ${courseA?.title ?? sampleIds[0]} and ${courseB?.title ?? sampleIds[1]}.`
+    );
+    return 'loaded';
+  }, []);
+
   const value = useMemo(
     () => ({
       slots,
@@ -138,6 +151,7 @@ export function CompareProvider({ children }) {
       removeCourse,
       toggleCourse,
       clearComparison,
+      loadSampleComparison,
       statusMessage,
     }),
     [
@@ -152,6 +166,7 @@ export function CompareProvider({ children }) {
       removeCourse,
       toggleCourse,
       clearComparison,
+      loadSampleComparison,
       statusMessage,
     ]
   );

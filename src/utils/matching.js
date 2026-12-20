@@ -6,6 +6,26 @@ export const FIT_CATEGORIES = {
   LIMITED: 'Limited fit',
 };
 
+export const FIT_FILTER_ALL = 'all';
+
+export const FIT_FILTER_OPTIONS = [
+  { value: FIT_FILTER_ALL, label: 'All courses' },
+  { value: FIT_CATEGORIES.STRONG, label: 'Strong Fit' },
+  { value: FIT_CATEGORIES.POTENTIAL, label: 'Potential Fit' },
+  { value: FIT_CATEGORIES.LIMITED, label: 'Limited Fit' },
+];
+
+/**
+ * Filter a list of courses by recommendation category using an evaluation map.
+ * Returns all courses when category is 'all', empty, or evaluationMap is unavailable.
+ */
+export function filterByFitCategory(courses, evaluationMap, category = FIT_FILTER_ALL) {
+  if (!category || category === FIT_FILTER_ALL || !evaluationMap || evaluationMap.size === 0) {
+    return courses;
+  }
+  return courses.filter((course) => evaluationMap.get(course.id)?.category === category);
+}
+
 const FIT_ORDER = {
   [FIT_CATEGORIES.STRONG]: 0,
   [FIT_CATEGORIES.POTENTIAL]: 1,

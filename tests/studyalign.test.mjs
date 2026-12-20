@@ -12,7 +12,9 @@ import {
 import {
   evaluateAndSortCourses,
   evaluateCourse,
+  filterByFitCategory,
   FIT_CATEGORIES,
+  FIT_FILTER_ALL,
   profilesAreEqual,
   summarizeEvaluations,
   validateProfile,
@@ -26,6 +28,8 @@ import {
   getValidCourseById,
   MAX_COMPARE_COURSES,
   removeCompareId,
+  resolveSampleCompareIds,
+  SAMPLE_COMPARE_IDS,
   setCompareSlot,
   swapCompareSlots,
 } from '../src/utils/compare.js';
@@ -545,5 +549,101 @@ describe('Milestone 4 destination guide helpers', () => {
     });
     assert.equal(matched.length + unknownBudget.length, 3);
     assert.ok(matched.every((c) => c.country === 'Australia'));
+  });
+});
+
+describe('Final competitive enhancements', () => {
+  it('filters evaluated courses accurately by recommendation category and combines with catalogue filters', () => {
+    const entries = evaluateAndSortCourses(SAMPLE_COURSES, SAMPLE_PROFILE);
+    const evaluationMap = new Map(entries.map((e) => [e.course.id, e.evaluation]));
+    const summary = summarizeEvaluations(entries.map((e) => e.evaluation));
+
+    const all = filterByFitCategory(SAMPLE_COURSES, evaluationMap, FIT_FILTER_ALL);
+    assert.equal(all.length, SAMPLE_COURSES.length);
+
+    const strong = filterByFitCategory(SAMPLE_COURSES, evaluationMap, FIT_CATEGORIES.STRONG);
+    const potential = filterByFitCategory(SAMPLE_COURSES, evaluationMap, FIT_CATEGORIES.POTENTIAL);
+    const limited = filterByFitCategory(SAMPLE_COURSES, evaluationMap, FIT_CATEGORIES.LIMITED);
+
+    assert.equal(strong.length, summary.strong);
+    assert.equal(potential.length, summary.potential);
+    assert.equal(limited.length, summary.limited);
+    assert.ok(strong.every((c) => evaluationMap.get(c.id).category === FIT_CATEGORIES.STRONG));
+    assert.ok(
+      potential.every((c) => evaluationMap.get(c.id).category === FIT_CATEGORIES.POTENTIAL)
+    );
+    assert.ok(limited.every((c) => evaluationMap.get(c.id).category === FIT_CATEGORIES.LIMITED));
+
+    // Combined with country filter (UK + Strong Fit)
+    const { matched } = filterCourses(SAMPLE_COURSES, {
+      search: '',
+      country: 'United Kingdom',
+      level: '',
+      subject: '',
+      maxBudget: '',
+    });
+    const ukStrong = filterByFitCategory(matched, evaluationMap, FIT_CATEGORIES.STRONG);
+    assert.ok(ukStrong.length >= 1);
+    assert.ok(ukStrong.every((c) => c.country === 'United Kingdom'));
+    assert.ok(ukStrong.every((c) => evaluationMap.get(c.id).category === FIT_CATEGORIES.STRONG));
+
+    // Gracefully returns all courses when evaluation map is empty
+    assert.equal(
+      filterByFitCategory(SAMPLE_COURSES, new Map(), FIT_CATEGORIES.STRONG).length,
+      SAMPLE_COURSES.length
+    );
+  });
+
+  it('resolves validated one-click sample comparison IDs (SA-01 and SA-02)', () => {
+    const validIds = new Set(SAMPLE_COURSES.map((c) => c.id));
+    assert.deepEqual(SAMPLE_COMPARE_IDS, [
+      'msc-applied-data-science-aldergate',
+      'ms-sustainable-architecture-redwood',
+    ]);
+    const resolved = resolveSampleCompareIds(validIds);
+    assert.deepEqual(resolved, SAMPLE_COMPARE_IDS);
+    assert.equal(getValidCourseById(SAMPLE_COURSES, resolved[0])?.code, 'SA-01');
+    assert.equal(getValidCourseById(SAMPLE_COURSES, resolved[1])?.code, 'SA-02');
+
+    // Rejects incomplete/invalid ID sets
+    assert.equal(resolveSampleCompareIds(new Set(['msc-applied-data-science-aldergate'])), null);
+    assert.equal(resolveSampleCompareIds(null), null);
+  });
+
+  it('computes zero-based visual comparison bar percentages safely', () => {
+    const courseA = getCourse('msc-applied-data-science-aldergate'); // 31800 full, 12 mo
+    const courseB = getCourse('ms-sustainable-architecture-redwood'); // 89000 est, 24 mo
+    const insights = getComparisonInsights(courseA, courseB);
+
+    assert.equal(insights.tuition.amountA, 31800);
+    assert.equal(insights.tuition.amountB, 89000);
+    assert.equal(insights.tuition.maxAmount, 89000);
+    assert.equal(insights.tuition.percentB, 100);
+    assert.equal(insights.tuition.percentA, Math.round((31800 / 89000) * 1000) / 10);
+
+    assert.equal(insights.duration.monthsA, 12);
+    assert.equal(insights.duration.monthsB, 24);
+    assert.equal(insights.duration.maxMonths, 24);
+    assert.equal(insights.duration.percentA, 50);
+    assert.equal(insights.duration.percentB, 100);
+
+    // Equal values -> both 100% of common scale
+    const equal = getComparisonInsights(courseA, { ...courseA, id: 'clone-eq' });
+    assert.equal(equal.tuition.percentA, 100);
+    assert.equal(equal.tuition.percentB, 100);
+    assert.equal(equal.duration.percentA, 100);
+    assert.equal(equal.duration.percentB, 100);
+
+    // Missing tuition -> null percentages (never treated as $0)
+    const missing = getCourse('mds-urban-analytics-banksia');
+    const withMissing = getComparisonInsights(courseA, missing);
+    assert.equal(withMissing.tuition.available, false);
+    assert.equal(withMissing.tuition.amountA, 31800);
+    assert.equal(withMissing.tuition.amountB, null);
+    assert.equal(withMissing.tuition.percentA, null);
+    assert.equal(withMissing.tuition.percentB, null);
+    assert.equal(withMissing.tuition.maxAmount, null);
+    // Duration bar still valid even when tuition is missing
+    assert.equal(withMissing.duration.percentB, 100);
   });
 });

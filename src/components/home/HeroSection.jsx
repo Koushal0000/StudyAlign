@@ -137,9 +137,9 @@ export function HeroSection() {
               />
 
               <motion.figure
-                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.985 }}
+                initial={shouldReduceMotion ? false : { opacity: 1, scale: 0.99 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.1, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.34, delay: 0.04, ease: EASE_EDITORIAL }}
                 className="relative overflow-hidden rounded-[2px] bg-ivory-warm border border-rule aspect-[3/4]"
               >
                 <img
@@ -156,45 +156,45 @@ export function HeroSection() {
 
               {/* Compact floating editorial element 1: Profile matching snapshot */}
               <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                initial={shouldReduceMotion ? false : { opacity: 1, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.16, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.28, delay: 0.06, ease: EASE_EDITORIAL }}
                 className="hidden sm:block absolute top-10 left-0 w-[234px] rounded-[2px] bg-ivory border border-rule-lavender px-4 py-3.5 shadow-[0_14px_30px_-20px_rgba(33,28,53,0.3)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-indigo whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-indigo whitespace-nowrap">
                     <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Profile Snapshot
                   </span>
-                  <span className="text-[0.6rem] font-medium uppercase tracking-[0.1em] text-ink-muted shrink-0">
+                  <span className="text-[0.64rem] font-medium uppercase tracking-[0.1em] text-ink-muted shrink-0">
                     Sample
                   </span>
                 </div>
                 <p className="mt-2 font-display text-[0.9rem] font-semibold tracking-[-0.015em] leading-[1.3] text-aubergine">
                   Data Science &amp; Policy
                 </p>
-                <p className="mt-1 text-[0.75rem] text-ink-muted tabular-nums">
+                <p className="mt-1 text-[0.76rem] text-ink-muted tabular-nums">
                   Budget target · Under $35,000
                 </p>
               </motion.div>
 
               {/* Compact floating editorial element 2: Transparent comparison note */}
               <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                initial={shouldReduceMotion ? false : { opacity: 1, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.24, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.28, delay: 0.1, ease: EASE_EDITORIAL }}
                 className="hidden sm:block absolute bottom-9 right-0 w-[228px] rounded-[2px] bg-aubergine text-ivory px-4 py-3.5 shadow-[0_16px_34px_-18px_rgba(33,28,53,0.48)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-gold">
+                  <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-gold">
                     <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
                     Fee Clarity
                   </span>
-                  <span className="text-[0.65rem] uppercase tracking-[0.1em] text-ivory/70">
+                  <span className="text-[0.66rem] uppercase tracking-[0.1em] text-ivory/80">
                     Sample
                   </span>
                 </div>
-                <p className="mt-2 text-[0.8rem] leading-[1.45] text-ivory/92">
+                <p className="mt-2 text-[0.8rem] leading-[1.45] text-ivory/95">
                   Annual &amp; full-course tuition labelled separately for side-by-side review.
                 </p>
               </motion.div>

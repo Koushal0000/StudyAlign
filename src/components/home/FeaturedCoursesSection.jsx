@@ -167,10 +167,10 @@ export function FeaturedCoursesSection() {
               years and excludes fee adjustments, scholarships, and living costs.
             </p>
             <Link
-              to="/compare"
+              to="/compare?sample=true"
               className="text-[0.84rem] font-semibold text-indigo hover:text-aubergine transition-colors editorial-underline shrink-0 w-fit"
             >
-              Preview comparison view
+              Try Sample Comparison
             </Link>
           </div>
         </Reveal>

@@ -7,6 +7,23 @@ import {
 
 export const MAX_COMPARE_COURSES = 2;
 
+export const SAMPLE_COMPARE_IDS = [
+  'msc-applied-data-science-aldergate', // SA-01 — MSc in Applied Data Science & Public Policy
+  'ms-sustainable-architecture-redwood', // SA-02 — MS in Sustainable Architecture & Urban Systems
+];
+
+/**
+ * Return validated [courseAId, courseBId] for the one-click sample comparison.
+ * Returns null if either sample course is missing from the dataset.
+ */
+export function resolveSampleCompareIds(validIds) {
+  const [idA, idB] = SAMPLE_COMPARE_IDS;
+  if (!validIds || !validIds.has(idA) || !validIds.has(idB)) {
+    return null;
+  }
+  return [idA, idB];
+}
+
 /**
  * Add a course ID to comparison selection without duplicates,
  * enforcing a maximum of MAX_COMPARE_COURSES distinct IDs.
@@ -119,27 +136,58 @@ export function getComparisonInsights(courseA, courseB) {
       lowerCourse: null,
       lowerCourseTitle: null,
       label: 'Tuition difference unavailable.',
-    };
-  } else if (totalA.amount === totalB.amount) {
-    tuition = {
-      available: true,
-      equal: true,
-      differenceUSD: 0,
-      lowerCourse: null,
-      lowerCourseTitle: null,
-      label: `Equal normalized total (${formatUSD(totalA.amount)})`,
+      amountA: totalA ? totalA.amount : null,
+      amountB: totalB ? totalB.amount : null,
+      isEstimateA: totalA ? totalA.isEstimate : false,
+      isEstimateB: totalB ? totalB.isEstimate : false,
+      maxAmount: null,
+      percentA: null,
+      percentB: null,
     };
   } else {
-    const lowerIsA = totalA.amount < totalB.amount;
-    tuition = {
-      available: true,
-      equal: false,
-      differenceUSD: Math.abs(totalA.amount - totalB.amount),
-      lowerCourse: lowerIsA ? 'A' : 'B',
-      lowerCourseTitle: lowerIsA ? courseA.title : courseB.title,
-      label: formatUSD(Math.abs(totalA.amount - totalB.amount)),
-    };
+    const maxAmount = Math.max(totalA.amount, totalB.amount, 1);
+    const percentA = Math.round((totalA.amount / maxAmount) * 1000) / 10;
+    const percentB = Math.round((totalB.amount / maxAmount) * 1000) / 10;
+
+    if (totalA.amount === totalB.amount) {
+      tuition = {
+        available: true,
+        equal: true,
+        differenceUSD: 0,
+        lowerCourse: null,
+        lowerCourseTitle: null,
+        label: `Equal normalized total (${formatUSD(totalA.amount)})`,
+        amountA: totalA.amount,
+        amountB: totalB.amount,
+        isEstimateA: totalA.isEstimate,
+        isEstimateB: totalB.isEstimate,
+        maxAmount,
+        percentA,
+        percentB,
+      };
+    } else {
+      const lowerIsA = totalA.amount < totalB.amount;
+      tuition = {
+        available: true,
+        equal: false,
+        differenceUSD: Math.abs(totalA.amount - totalB.amount),
+        lowerCourse: lowerIsA ? 'A' : 'B',
+        lowerCourseTitle: lowerIsA ? courseA.title : courseB.title,
+        label: formatUSD(Math.abs(totalA.amount - totalB.amount)),
+        amountA: totalA.amount,
+        amountB: totalB.amount,
+        isEstimateA: totalA.isEstimate,
+        isEstimateB: totalB.isEstimate,
+        maxAmount,
+        percentA,
+        percentB,
+      };
+    }
   }
+
+  const maxMonths = Math.max(courseA.durationMonths ?? 0, courseB.durationMonths ?? 0, 1);
+  const durationPercentA = Math.round(((courseA.durationMonths ?? 0) / maxMonths) * 1000) / 10;
+  const durationPercentB = Math.round(((courseB.durationMonths ?? 0) / maxMonths) * 1000) / 10;
 
   let duration;
   if (courseA.durationMonths === courseB.durationMonths) {
@@ -149,6 +197,11 @@ export function getComparisonInsights(courseA, courseB) {
       shorterCourse: null,
       shorterCourseTitle: null,
       label: `Equal duration (${formatDurationMonths(courseA.durationMonths)})`,
+      monthsA: courseA.durationMonths,
+      monthsB: courseB.durationMonths,
+      maxMonths,
+      percentA: durationPercentA,
+      percentB: durationPercentB,
     };
   } else {
     const shorterIsA = courseA.durationMonths < courseB.durationMonths;
@@ -159,6 +212,11 @@ export function getComparisonInsights(courseA, courseB) {
       shorterCourse: shorterIsA ? 'A' : 'B',
       shorterCourseTitle: shorterIsA ? courseA.title : courseB.title,
       label: `${diff} ${diff === 1 ? 'month' : 'months'}`,
+      monthsA: courseA.durationMonths,
+      monthsB: courseB.durationMonths,
+      maxMonths,
+      percentA: durationPercentA,
+      percentB: durationPercentB,
     };
   }
 
